@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit — Chat em Comunidade</title>
+  <meta name="description" content="Recriação da interface de um aplicativo de chat em comunidade: servidores, canais, mensagens agrupadas, reações, voz e lista de membros." />
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235865F2'/%3E%3Cpath d='M9 10h14v9H16l-4.5 3.5V19H9z' fill='%23fff'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#stream">Ir para as mensagens</a>
+
+<!-- ==========================================================================
+     Ícones. Traço de 2px, caixa 24×24, cantos e junções arredondados.
+     ========================================================================== -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M4 15h14M10.5 4 8.5 20M16.5 4l-2 16"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 10V7.5a4 4 0 0 1 8 0V10M6 10h12v9.5H6z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.2v13.6L7.2 14.5H4zM15.5 9.8a3.6 3.6 0 0 1 0 4.4M18.3 7.2a7.2 7.2 0 0 1 0 9.6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20M9 20h6"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M5 14.5v-2a7 7 0 0 1 14 0v2M4 15a2 2 0 0 1 2-2h1.2v6H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1.2v6H18a2 2 0 0 0 2-2z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.3 13.5a7.7 7.7 0 0 0 0-3l1.8-1.4-1.9-3.2-2.1.8a7.7 7.7 0 0 0-2.6-1.5L14.2 3H9.8l-.3 2.2a7.7 7.7 0 0 0-2.6 1.5l-2.1-.8L2.9 9.1l1.8 1.4a7.7 7.7 0 0 0 0 3l-1.8 1.4 1.9 3.2 2.1-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.2h4.4l.3-2.2a7.7 7.7 0 0 0 2.6-1.5l2.1.8 1.9-3.2z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.5 3.5h5M12 3.5V10l3.8 4.8H8.2L12 10M12 14.8V20.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3.5A5.8 5.8 0 0 0 6.2 9.3c0 4.3-1.7 5.9-1.7 5.9h15s-1.7-1.6-1.7-5.9A5.8 5.8 0 0 0 12 3.5zM10 18.2a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.6 19.4a6.4 6.4 0 0 1 12.8 0M16 4.9a3.6 3.6 0 0 1 0 6.2M17.2 14.1a6 6 0 0 1 4.2 5.3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4 4"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.5h4l1.4 2.6h5.2l1.4-2.6h4M4 13.5 6.6 5h10.8L20 13.5v4.6a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 18.1z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.8a2.4 2.4 0 1 1 2.9 2.5v1.4"/><circle class="fill" cx="12.5" cy="16.4" r="1"/></symbol>
+    <symbol id="i-thread" viewBox="0 0 24 24"><path d="M6 4.5h12a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2h-6.6L7 19.5v-3.4H6a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3.5 10h17v3.4h-17zM5.2 13.4v6.1h13.6v-6.1M12 10v9.5M12 10S10.8 4.2 8.2 5s.8 5 3.8 5zM12 10s1.2-5.8 3.8-5-.8 5-3.8 5z"/></symbol>
+    <symbol id="i-sticker" viewBox="0 0 24 24"><path d="M4.5 5.5h15v8.8l-5.2 5.2H4.5zM19.5 14.3h-5.2v5.2"/></symbol>
+    <symbol id="i-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 13.8a4 4 0 0 0 6.8 0"/><circle class="fill" cx="9.2" cy="9.8" r="1.05"/><circle class="fill" cx="14.8" cy="9.8" r="1.05"/></symbol>
+    <symbol id="i-emoji-plus" viewBox="0 0 24 24"><path d="M20.4 12.9A8.5 8.5 0 1 1 11 3.6M8.6 13.8a4 4 0 0 0 6.4.6"/><path d="M18.5 3.5v5M16 6h5"/><circle class="fill" cx="9.2" cy="9.8" r="1.05"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M10 8.5V4.8L3.8 10.4 10 16v-3.7h3.2a6.2 6.2 0 0 1 6.2 6.2"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle class="fill" cx="6" cy="12" r="1.6"/><circle class="fill" cx="12" cy="12" r="1.6"/><circle class="fill" cx="18" cy="12" r="1.6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.7 4.7l1.7 1.7M17.6 17.6l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.7 19.3l1.7-1.7M17.6 6.4l1.7-1.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2z"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 18v-3M10 18V9.5M15 18V6M20 18v-8"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M3.5 5h17v11h-17zM8.5 19.5h7M12 12V8m0 0-2 2m2-2 2 2"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="M3.5 7h11v10h-11zM14.5 11.2 20.5 8v8l-6-3.2z"/></symbol>
+    <symbol id="i-disconnect" viewBox="0 0 24 24"><path d="M4.6 10.4a12 12 0 0 1 14.8 0l-1.4 3.2-3.4-.7-.6-2.3a8.4 8.4 0 0 0-4 0l-.6 2.3-3.4.7zM4 20 20 4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-4.5-4.5 4.5 4.5-4.5 4.5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 16.2 9.6-9.6 3.8 3.8L7.8 20H4zM14.4 5.8 16.3 4l3.8 3.8-1.9 1.9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- ============================================================ SERVIDORES -->
+  <nav class="rail" aria-label="Servidores">
+    <ul class="rail-list" id="rail-list"></ul>
+  </nav>
+
+  <!-- ================================================================ CANAIS -->
+  <aside class="sidebar" id="sidebar">
+    <header class="guild-bar">
+      <button class="guild-bar-btn" id="guild-menu" type="button" aria-expanded="false" aria-haspopup="true">
+        <span class="guild-bar-name" id="guild-title">Orbit</span>
+        <svg class="ic guild-bar-chevron"><use href="#i-chevron" /></svg>
+      </button>
+    </header>
+
+    <nav class="channels" id="channels" aria-label="Canais"></nav>
+
+    <div class="voice-status" id="voice-status" hidden>
+      <div class="voice-status-head">
+        <svg class="ic voice-status-icon"><use href="#i-signal" /></svg>
+        <div class="voice-status-text">
+          <strong>Voz conectada</strong>
+          <span id="voice-status-where"></span>
+        </div>
+        <button class="icon-btn icon-btn-sm voice-leave" id="voice-leave" type="button" aria-label="Desconectar da voz" data-tip="Desconectar">
+          <svg class="ic"><use href="#i-disconnect" /></svg>
+        </button>
+      </div>
+      <div class="voice-status-actions">
+        <button class="voice-action" type="button"><svg class="ic"><use href="#i-video" /></svg>Vídeo</button>
+        <button class="voice-action" type="button"><svg class="ic"><use href="#i-screen" /></svg>Tela</button>
+      </div>
+    </div>
+
+    <div class="user-panel">
+      <button class="user-card" type="button" id="user-card">
+        <span class="avatar avatar-32" data-color="6" aria-hidden="true">LH<i class="dot dot-online"></i></span>
+        <span class="user-card-text">
+          <span class="user-card-name">luizhenrique</span>
+          <span class="user-card-sub" id="user-card-sub">Disponível</span>
+        </span>
+      </button>
+      <div class="user-actions">
+        <button class="icon-btn icon-btn-sm" id="btn-mic" type="button" data-tip="Silenciar microfone" aria-pressed="false" aria-label="Silenciar microfone">
+          <svg class="ic"><use href="#i-mic" /></svg><span class="slash"></span>
+        </button>
+        <button class="icon-btn icon-btn-sm" id="btn-deaf" type="button" data-tip="Ensurdecer" aria-pressed="false" aria-label="Ensurdecer">
+          <svg class="ic"><use href="#i-headphones" /></svg><span class="slash"></span>
+        </button>
+        <button class="icon-btn icon-btn-sm" id="btn-theme" type="button" data-tip="Aparência" aria-label="Alternar tema claro e escuro">
+          <svg class="ic ic-theme-dark"><use href="#i-moon" /></svg>
+          <svg class="ic ic-theme-light"><use href="#i-sun" /></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================================================================== CHAT -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-narrow" id="btn-drawer" type="button" aria-label="Abrir canais" aria-expanded="false">
+        <svg class="ic"><use href="#i-menu" /></svg>
+      </button>
+
+      <h1 class="topbar-title" id="topbar-title">
+        <svg class="ic topbar-title-icon"><use href="#i-hash" /></svg>
+        <span id="topbar-name">geral</span>
+      </h1>
+
+      <p class="topbar-topic" id="topbar-topic"></p>
+
+      <div class="topbar-actions">
+        <button class="icon-btn wide-only" type="button" data-tip="Tópicos"><svg class="ic"><use href="#i-thread" /></svg></button>
+        <button class="icon-btn wide-only" type="button" data-tip="Notificações"><svg class="ic"><use href="#i-bell" /></svg></button>
+        <button class="icon-btn wide-only" type="button" data-tip="Mensagens fixadas"><svg class="ic"><use href="#i-pin" /></svg></button>
+        <button class="icon-btn" id="btn-members" type="button" data-tip="Lista de membros" aria-pressed="true" aria-label="Mostrar lista de membros">
+          <svg class="ic"><use href="#i-users" /></svg>
+        </button>
+
+        <div class="search">
+          <label class="sr-only" for="search">Buscar nesta conversa</label>
+          <input class="search-input" id="search" type="search" placeholder="Buscar" autocomplete="off" />
+          <svg class="ic search-icon"><use href="#i-search" /></svg>
+        </div>
+
+        <button class="icon-btn wide-only" type="button" data-tip="Caixa de entrada"><svg class="ic"><use href="#i-inbox" /></svg></button>
+        <button class="icon-btn wide-only" type="button" data-tip="Ajuda"><svg class="ic"><use href="#i-help" /></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="stream" id="stream">
+        <div class="scroller" id="scroller">
+          <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </div>
+
+        <div class="jump" id="jump" hidden>
+          <button type="button" id="jump-btn">Pular para as mensagens mais recentes</button>
+        </div>
+
+        <div class="composer-wrap">
+          <p class="typing" id="typing" aria-live="polite"></p>
+
+          <form class="composer" id="composer" autocomplete="off">
+            <div class="reply-bar" id="reply-bar" hidden>
+              <span class="reply-bar-text">Respondendo a <strong id="reply-bar-name"></strong></span>
+              <button class="icon-btn icon-btn-sm" id="reply-cancel" type="button" aria-label="Cancelar resposta">
+                <svg class="ic"><use href="#i-x" /></svg>
+              </button>
+            </div>
+
+            <div class="composer-box">
+              <button class="composer-plus" type="button" aria-label="Anexar arquivo" data-tip="Anexar">
+                <svg class="ic"><use href="#i-plus" /></svg>
+              </button>
+              <label class="sr-only" for="input">Escrever mensagem</label>
+              <textarea class="composer-input" id="input" rows="1" placeholder="Conversar em #geral"></textarea>
+              <div class="composer-actions">
+                <button class="icon-btn icon-btn-sm wide-only" type="button" data-tip="Presentear"><svg class="ic"><use href="#i-gift" /></svg></button>
+                <button class="icon-btn icon-btn-sm wide-only" type="button" data-tip="Figurinhas"><svg class="ic"><use href="#i-sticker" /></svg></button>
+                <button class="icon-btn icon-btn-sm" id="btn-emoji" type="button" data-tip="Emoji" aria-expanded="false" aria-label="Escolher emoji">
+                  <svg class="ic"><use href="#i-emoji" /></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="members" id="members" aria-label="Membros"></aside>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="popover emoji-pop" id="emoji-pop" role="dialog" aria-label="Escolher emoji" hidden>
+  <div class="emoji-grid" id="emoji-grid"></div>
+</div>
+
+<div class="popover menu-pop" id="menu-pop" role="menu" aria-label="Ações da mensagem" hidden></div>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="js/script.js"></script>
+</body>
+</html>
